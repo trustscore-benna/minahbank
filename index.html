@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minah Bank - Secure Digital Banking</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="./index.css">
+</head>
+<body>
+
+  <!-- ============ LANDING PAGE ============ -->
+  <div id="page-landing" class="page">
+    <div class="landing-container">
+      <div class="landing-hero">
+        <div class="logo-large">
+          <span class="logo-icon"><i class="fa-solid fa-building-columns"></i></span>
+          <h1>Minah Bank</h1>
+        </div>
+        <p class="landing-tagline">Secure. Simple. Smart Banking.</p>
+        <p class="landing-description">
+          Experience modern digital banking with instant transfers, secure transactions, and a beautiful interface.
+        </p>
+        <div class="landing-features">
+          <div class="feature">
+            <span class="feature-icon"><i class="fa-solid fa-shield-halved"></i></span>
+            <h3>Secure</h3>
+            <p>Bank-grade security with PIN verification</p>
+          </div>
+          <div class="feature">
+            <span class="feature-icon"><i class="fa-solid fa-bolt"></i></span>
+            <h3>Fast</h3>
+            <p>Instant transfers and real-time updates</p>
+          </div>
+          <div class="feature">
+            <span class="feature-icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
+            <h3>Simple</h3>
+            <p>Clean interface designed for everyone</p>
+          </div>
+        </div>
+        <div class="landing-actions">
+          <button class="btn btn-primary btn-large" onclick="showAuth('signup')">
+            <i class="fa-solid fa-user-plus"></i> Get Started
+          </button>
+          <button class="btn btn-outline btn-large" onclick="showAuth('login')">
+            <i class="fa-solid fa-right-to-bracket"></i> Login
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ AUTH PAGE ============ -->
+  <div id="page-auth" class="page auth-page" style="display: none;">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="logo">
+            <span class="logo-icon"><i class="fa-solid fa-building-columns"></i></span>
+            <h1>Minah Bank</h1>
+          </div>
+          <p class="auth-subtitle">Secure Digital Banking</p>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login-form" class="auth-form">
+          <h2>Welcome Back</h2>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="login-email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password">
+          </div>
+          <button id="login-btn" class="btn btn-primary btn-block">Login</button>
+          <div class="auth-divider"><span>OR</span></div>
+          <button id="google-login-btn" class="btn btn-google btn-block">
+            <span class="google-icon">G</span> Continue with Google
+          </button>
+          <p class="auth-switch">
+            Don't have an account? <a href="#" onclick="showAuth('signup'); return false;">Sign Up</a>
+          </p>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signup-form" class="auth-form" style="display: none;">
+          <h2>Create Account</h2>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="signup-name" placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="signup-email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="signup-password" placeholder="Min 6 characters">
+          </div>
+          <div class="form-group">
+            <label>Create PIN</label>
+            <input type="password" id="signup-pin" placeholder="4-digit PIN" maxlength="4" inputmode="numeric" pattern="[0-9]{4}">
+          </div>
+          <div class="form-group">
+            <label>Confirm PIN</label>
+            <input type="password" id="signup-confirm-pin" placeholder="Confirm 4-digit PIN" maxlength="4" inputmode="numeric" pattern="[0-9]{4}">
+          </div>
+          <button id="signup-btn" class="btn btn-primary btn-block">Create Account</button>
+          <div class="auth-divider"><span>OR</span></div>
+          <button id="google-signup-btn" class="btn btn-google btn-block">
+            <span class="google-icon">G</span> Continue with Google
+          </button>
+          <p class="auth-switch">
+            Already have an account? <a href="#" onclick="showAuth('login'); return false;">Login</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ APP SHELL ============ -->
+  <div id="app-shell" style="display: none;">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <span class="logo-icon"><i class="fa-solid fa-building-columns"></i></span>
+        <h2>Minah Bank</h2>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-link active" data-page="dashboard">
+          <span class="icon"><i class="fa-solid fa-chart-line"></i></span> Dashboard
+        </a>
+        <a href="#" class="nav-link" data-page="send">
+          <span class="icon"><i class="fa-solid fa-paper-plane"></i></span> Send Money
+        </a>
+        <a href="#" class="nav-link" data-page="deposit">
+          <span class="icon"><i class="fa-solid fa-sack-dollar"></i></span> Deposit
+        </a>
+        <a href="#" class="nav-link" data-page="withdraw">
+          <span class="icon"><i class="fa-solid fa-money-bill-transfer"></i></span> Withdraw
+        </a>
+        <a href="#" class="nav-link" data-page="transactions">
+          <span class="icon"><i class="fa-solid fa-list"></i></span> Transactions
+        </a>
+        <a href="#" class="nav-link" data-page="profile">
+          <span class="icon"><i class="fa-solid fa-user"></i></span> Profile
+        </a>
+        <a href="#" class="nav-link" data-page="settings">
+          <span class="icon"><i class="fa-solid fa-gear"></i></span> Settings
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="logout-btn" class="btn btn-outline btn-block">
+          <span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+        </button>
+      </div>
+    </aside>
+
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <main class="main-content">
+      <header class="header">
+        <button id="hamburger" class="hamburger">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="header-title"><h1 id="page-title">Dashboard</h1></div>
+        <div class="header-actions">
+          <button id="dark-mode-toggle" class="icon-btn">
+            <span class="icon"><i class="fa-solid fa-moon"></i></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page-section active">
+        <div class="dashboard-content">
+          <div class="greeting-section">
+            <h2 id="greeting">Good Morning</h2>
+            <p id="user-name">Welcome back!</p>
+          </div>
+
+          <div class="balance-card">
+            <div class="balance-info">
+              <p class="balance-label">Available Balance</p>
+              <h2 id="balance-amount" class="balance-amount">$0.00</h2>
+              <p class="account-number">Account: <span id="account-number">**********</span></p>
+            </div>
+            <div class="qr-section">
+              <img id="qr-code" class="qr-code" alt="QR Code">
+              <p class="qr-label">Scan to receive</p>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-grid">
+              <a href="#" class="action-card" onclick="navigateTo('deposit'); return false;">
+                <span class="action-icon"><i class="fa-solid fa-sack-dollar"></i></span>
+                <span class="action-label">Deposit</span>
+              </a>
+              <a href="#" class="action-card" onclick="navigateTo('withdraw'); return false;">
+                <span class="action-icon"><i class="fa-solid fa-money-bill-transfer"></i></span>
+                <span class="action-label">Withdraw</span>
+              </a>
+              <a href="#" class="action-card" onclick="navigateTo('send'); return false;">
+                <span class="action-icon"><i class="fa-solid fa-paper-plane"></i></span>
+                <span class="action-label">Send Money</span>
+              </a>
+              <a href="#" class="action-card" onclick="navigateTo('transactions'); return false;">
+                <span class="action-icon"><i class="fa-solid fa-list"></i></span>
+                <span class="action-label">History</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="recent-transactions">
+            <div class="section-header">
+              <h3>Recent Transactions</h3>
+              <a href="#" class="view-all" onclick="navigateTo('transactions'); return false;">View All &rarr;</a>
+            </div>
+            <div id="transactions-list" class="transactions-list">
+              <p class="empty-state">No transactions yet</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEND MONEY -->
+      <section id="page-send" class="page-section">
+        <div class="page-content">
+          <div class="form-card">
+            <h2>Transfer Funds</h2>
+            <div class="form-group">
+              <label>Recipient Account Number</label>
+              <input type="text" id="recipient-account" placeholder="Enter 10-digit account number" maxlength="10" inputmode="numeric">
+              <div id="recipient-status" class="field-status"></div>
+            </div>
+            <div class="form-group">
+              <label>Amount</label>
+              <input type="number" id="send-amount" placeholder="0.00" min="0.01" step="0.01">
+              <p class="balance-info">Available: <span id="available-balance">$0.00</span></p>
+            </div>
+            <div class="form-group">
+              <label>Description (Optional)</label>
+              <input type="text" id="send-description" placeholder="What's this for?">
+            </div>
+            <button id="send-btn" class="btn btn-primary btn-block">Send Money</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEPOSIT -->
+      <section id="page-deposit" class="page-section">
+        <div class="page-content">
+          <div class="form-card">
+            <h2>Add Funds to Your Account</h2>
+            <div class="form-group">
+              <label>Amount</label>
+              <input type="number" id="deposit-amount" placeholder="0.00" min="0.01" step="0.01">
+            </div>
+            <div class="form-group">
+              <label>Description (Optional)</label>
+              <input type="text" id="deposit-description" placeholder="e.g., Salary, Refund">
+            </div>
+            <button id="deposit-btn" class="btn btn-primary btn-block">Deposit</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WITHDRAW -->
+      <section id="page-withdraw" class="page-section">
+        <div class="page-content">
+          <div class="form-card">
+            <h2>Withdraw from Your Account</h2>
+            <div class="form-group">
+              <label>Amount</label>
+              <input type="number" id="withdraw-amount" placeholder="0.00" min="0.01" step="0.01">
+              <p class="balance-info">Available: <span id="withdraw-balance">$0.00</span></p>
+            </div>
+            <div class="form-group">
+              <label>Description (Optional)</label>
+              <input type="text" id="withdraw-description" placeholder="e.g., ATM, Cash">
+            </div>
+            <button id="withdraw-btn" class="btn btn-primary btn-block">Withdraw</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS -->
+      <section id="page-transactions" class="page-section">
+        <div class="page-content">
+          <div class="summary-cards">
+            <div class="summary-card income">
+              <p class="summary-label">Total Income</p>
+              <h3 id="total-income">$0.00</h3>
+            </div>
+            <div class="summary-card expense">
+              <p class="summary-label">Total Expenses</p>
+              <h3 id="total-expenses">$0.00</h3>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="search-input" placeholder="Search transactions..." class="search-input">
+            <select id="filter-select" class="filter-select">
+              <option value="all">All Transactions</option>
+              <option value="income">Income</option>
+              <option value="expenses">Expenses</option>
+            </select>
+          </div>
+          <div id="all-transactions-list" class="transactions-list-full">
+            <p class="empty-state">No transactions yet</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="page-profile" class="page-section">
+        <div class="page-content">
+          <div class="profile-picture-section">
+            <div class="profile-picture-container">
+              <img id="profile-picture" class="profile-picture" src="" alt="Profile">
+              <label for="picture-input" class="picture-upload-btn"><i class="fa-solid fa-camera"></i></label>
+              <input type="file" id="picture-input" accept="image/*" style="display: none;">
+            </div>
+          </div>
+          <div class="form-card">
+            <div class="profile-header">
+              <h2>Personal Information</h2>
+              <button id="edit-toggle" class="btn btn-sm btn-outline">Edit</button>
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <p id="display-name" class="profile-value"></p>
+              <input type="text" id="edit-name" class="profile-input" style="display: none;">
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <p id="display-email" class="profile-value"></p>
+              <input type="email" id="edit-email" class="profile-input" style="display: none;">
+            </div>
+            <div class="form-group">
+              <label>Account Number</label>
+              <p id="display-account" class="profile-value"></p>
+            </div>
+            <div class="form-group">
+              <label>Member Since</label>
+              <p id="display-joined" class="profile-value"></p>
+            </div>
+            <button id="save-profile" class="btn btn-primary" style="display: none;">Save Changes</button>
+          </div>
+          <div class="form-card">
+            <h2>Change PIN</h2>
+            <div class="form-group">
+              <label>Current PIN</label>
+              <input type="password" id="current-pin" maxlength="4" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label>New PIN</label>
+              <input type="password" id="profile-new-pin" maxlength="4" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label>Confirm New PIN</label>
+              <input type="password" id="confirm-pin" maxlength="4" inputmode="numeric">
+            </div>
+            <button id="change-pin-btn" class="btn btn-primary">Change PIN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="page-settings" class="page-section">
+        <div class="page-content">
+          <div class="form-card">
+            <h2>Appearance</h2>
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3>Dark Mode</h3>
+                <p>Switch between light and dark theme</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="dark-mode-setting">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="form-card">
+            <h2>Notifications</h2>
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3>Transaction Alerts</h3>
+                <p>Get notified about transactions</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notification-toggle" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="form-card danger-zone">
+            <h2>Danger Zone</h2>
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3>Delete Account</h3>
+                <p>Permanently delete your account and all data</p>
+              </div>
+              <button id="delete-account-btn" class="btn btn-danger">Delete</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Account Created Modal -->
+  <div id="account-created-modal" class="modal" style="display: none;">
+    <div class="modal-content success-modal">
+      <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+      <h2>Account Created!</h2>
+      <div class="account-details">
+        <div class="detail-item">
+          <label>Account Number</label>
+          <span id="new-account-number" class="highlight"></span>
+        </div>
+        <div class="detail-item">
+          <label>Your PIN</label>
+          <span id="created-pin" class="highlight"></span>
+        </div>
+      </div>
+      <p class="warning-text"><i class="fa-solid fa-triangle-exclamation"></i> Save these details. You'll need your PIN for transactions.</p>
+      <button id="continue-to-dashboard" class="btn btn-primary btn-block">Continue</button>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
