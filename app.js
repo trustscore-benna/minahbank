@@ -10,6 +10,9 @@ import {
   signInWithPopup,
   onAuthStateChanged,
   updateProfile,
+  sendPasswordResetEmail,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
@@ -76,6 +79,22 @@ function showToast(message, type = 'success') {
   }, 3000);
 }
 
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.style.display = 'flex';
+  setTimeout(() => modal.classList.add('show'), 10);
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.remove('show');
+  setTimeout(() => {
+    modal.style.display = 'none';
+  }, 300);
+}
+
 function showPINModal(userPIN) {
   return new Promise((resolve, reject) => {
     const modal = document.createElement('div');
@@ -124,6 +143,21 @@ function showPINModal(userPIN) {
     });
     modal.addEventListener('click', (e) => { if (e.target === modal) cancelBtn.click(); });
   });
+}
+
+async function verifyPIN() {
+  if (!currentUser || !currentUserData) {
+    showToast('Please log in again', 'error');
+    throw new Error('Not authenticated');
+  }
+
+  if (!currentUserData.pin) {
+    showToast('Create a PIN before making this transaction', 'error');
+    throw new Error('PIN missing');
+  }
+
+  await showPINModal(currentUserData.pin);
+  return true;
 }
 
 function imageToBase64(file) {
@@ -225,7 +259,7 @@ window.navigateTo = function(pageName) {
   document.getElementById('page-title').textContent = titles[pageName] || 'Dashboard';
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebar-overlay').classList.remove('show');
-  loadPageData(pageName);
+  requestAnimationFrame(() => loadPageData(pageName));
 };
 
 async function loadPageData(page) {
@@ -247,6 +281,15 @@ function initAuth() {
   document.getElementById('signup-btn').addEventListener('click', handleSignup);
   document.getElementById('google-login-btn').addEventListener('click', handleGoogleSignIn);
   document.getElementById('google-signup-btn').addEventListener('click', handleGoogleSignIn);
+  document.getElementById('forgot-password-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    openModal('password-reset-modal');
+  });
+  document.getElementById('cancel-password-reset').addEventListener('click', () => closeModal('password-reset-modal'));
+  document.getElementById('submit-password-reset').addEventListener('click', handlePasswordReset);
+  document.getElementById('forgot-pin-btn').addEventListener('click', () => openModal('forgot-pin-modal'));
+  document.getElementById('cancel-forgot-pin').addEventListener('click', () => closeModal('forgot-pin-modal'));
+  document.getElementById('submit-forgot-pin').addEventListener('click', handleForgotPIN);
 
   onAuthStateChanged(auth, async (user) => {
     if (user) {
@@ -277,6 +320,8 @@ async function handleLogin() {
     btn.disabled = true; btn.textContent = 'Logging in...';
     await signInWithEmailAndPassword(auth, email, password);
     showToast('Login successful!', 'success');
+    showApp();
+    navigateTo('dashboard');
   } catch (error) {
     const messages = {
       'auth/user-not-found': 'No account found',
@@ -331,6 +376,68 @@ async function handleSignup() {
   }
 }
 
+async function handlePasswordReset() {
+  const emailInput = document.getElementById('password-reset-email');
+  const email = emailInput.value.trim();
+  if (!email) return showToast('Enter your email address', 'error');
+  const btn = document.getElementById('submit-password-reset');
+  try {
+    btn.disabled = true; btn.textContent = 'Sending...';
+    await sendPasswordResetEmail(auth, email);
+    showToast('Password reset link sent!', 'success');
+    emailInput.value = '';
+    closeModal('password-reset-modal');
+  } catch (error) {
+    const messages = {
+      'auth/user-not-found': 'No account found for that email',
+      'auth/invalid-email': 'Invalid email address'
+    };
+    showToast(messages[error.code] || 'Could not send reset link', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Send Reset Link';
+  }
+}
+
+async function handleForgotPIN() {
+  if (!currentUser) return showToast('Please log in first', 'error');
+  const hasPasswordProvider = currentUser.providerData.some(pd => pd.providerId === 'password');
+  if (!hasPasswordProvider) return showToast('This account does not support password login', 'error');
+  const password = document.getElementById('forgot-pin-current-password').value;
+  const newPin = document.getElementById('forgot-pin-new').value.trim();
+  const confirmPin = document.getElementById('forgot-pin-confirm').value.trim();
+  if (!password || !newPin || !confirmPin) return showToast('Fill in all fields', 'error');
+  if (!/^[0-9]{4}$/.test(newPin)) return showToast('PIN must be 4 digits', 'error');
+  if (newPin !== confirmPin) return showToast('PINs do not match', 'error');
+  const btn = document.getElementById('submit-forgot-pin');
+  try {
+    btn.disabled = true; btn.textContent = 'Resetting...';
+    const credential = EmailAuthProvider.credential(currentUser.email, password);
+    await reauthenticateWithCredential(currentUser, credential);
+    await updateDoc(doc(db, 'users', currentUser.uid), { pin: newPin });
+    currentUserData.pin = newPin;
+    showToast('PIN reset successful!', 'success');
+    document.getElementById('forgot-pin-current-password').value = '';
+    document.getElementById('forgot-pin-new').value = '';
+    document.getElementById('forgot-pin-confirm').value = '';
+    closeModal('forgot-pin-modal');
+  } catch (error) {
+    const messages = {
+      'auth/wrong-password': 'Password incorrect',
+      'auth/invalid-credential': 'Invalid credential'
+    };
+    showToast(messages[error.code] || 'Unable to reset PIN', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Reset PIN';
+  }
+}
+
+async function refreshTransactions() {
+  await loadRecentTransactions();
+  if (document.getElementById('page-transactions').classList.contains('active')) {
+    await loadAllTransactions();
+  }
+}
+
 async function handleGoogleSignIn() {
   try {
     const result = await signInWithPopup(auth, googleProvider);
@@ -377,7 +484,12 @@ async function loadDashboard() {
   document.getElementById('user-name').textContent = `Welcome back, ${currentUserData.displayName || 'User'}!`;
   document.getElementById('balance-amount').textContent = formatCurrency(currentUserData.balance || 0);
   document.getElementById('account-number').textContent = currentUserData.accountNumber || '';
-  document.getElementById('qr-code').src = generateQRCode(currentUserData.accountNumber || '', 150);
+  const qrCode = document.getElementById('qr-code');
+  if (qrCode) {
+    requestAnimationFrame(() => {
+      qrCode.src = generateQRCode(currentUserData.accountNumber || '', 120);
+    });
+  }
   await loadRecentTransactions();
 }
 
@@ -487,7 +599,7 @@ async function handleSend() {
   if (amount > (currentUserData.balance || 0)) return showToast('Insufficient funds', 'error');
 
   try {
-    await showPINModal(currentUserData.pin);
+    await verifyPIN();
     btn.disabled = true; btn.textContent = 'Processing...';
     await runTransaction(db, async (tx) => {
       const senderRef = doc(db, 'users', currentUser.uid);
@@ -536,26 +648,21 @@ function initDeposit() {
     try {
       btn.disabled = true;
       btn.textContent = 'Verify PIN...';
-      await showPINModal(currentUserData.pin);
+      await verifyPIN();
       btn.textContent = 'Processing...';
 
       currentUserData.balance = (currentUserData.balance || 0) + amount;
       document.getElementById('deposit-amount').value = '';
       document.getElementById('deposit-description').value = '';
       document.getElementById('balance-amount').textContent = formatCurrency(currentUserData.balance);
+      await updateDoc(doc(db, 'users', currentUser.uid), { balance: increment(amount) });
+      await addDoc(collection(db, 'users', currentUser.uid, 'transactions'), {
+        type: 'deposit', amount, description,
+        timestamp: serverTimestamp(), status: 'completed'
+      });
+      await refreshTransactions();
       showToast('Deposit successful!', 'success');
       navigateTo('dashboard');
-
-      const userId = currentUser.uid;
-      updateDoc(doc(db, 'users', userId), { balance: increment(amount) })
-        .then(() => addDoc(collection(db, 'users', userId, 'transactions'), {
-          type: 'deposit', amount, description,
-          timestamp: serverTimestamp(), status: 'completed'
-        }))
-        .catch((error) => {
-          console.error('Deposit sync failed:', error);
-          showToast('Deposit could not sync to Firebase', 'error');
-        });
     } catch (error) {
       if (error.message !== 'Cancelled') showToast('Deposit failed', 'error');
     } finally {
@@ -575,13 +682,16 @@ function initWithdraw() {
     if (!amount || amount <= 0) return showToast('Enter valid amount', 'error');
     if (amount > (currentUserData.balance || 0)) return showToast('Insufficient funds', 'error');
     try {
-      await showPINModal(currentUserData.pin);
+      await verifyPIN();
       btn.disabled = true; btn.textContent = 'Processing...';
       await updateDoc(doc(db, 'users', currentUser.uid), { balance: increment(-amount) });
       await addDoc(collection(db, 'users', currentUser.uid, 'transactions'), {
         type: 'withdraw', amount, description,
         timestamp: serverTimestamp(), status: 'completed'
       });
+      currentUserData.balance = (currentUserData.balance || 0) - amount;
+      document.getElementById('balance-amount').textContent = formatCurrency(currentUserData.balance);
+      await refreshTransactions();
       showToast('Withdrawal successful!', 'success');
       setTimeout(() => navigateTo('dashboard'), 1500);
     } catch (error) {
@@ -824,4 +934,4 @@ function init() {
   initSettings();
 }
 
-init();
+document.addEventListener('DOMContentLoaded', init);
